@@ -128,7 +128,7 @@ export function ChatAndMatches({ matchId, matches, chat, user, onSelectMatch, on
                 >
                   <div className="match-card-top">
                     <span>{m.series || m.format}</span>
-                    <span>{m.status === 'live' ? '● LIVE' : m.status.toUpperCase()}</span>
+                    <span>{m.status === 'live' ? '● LIVE' : String(m.status || 'UPCOMING').toUpperCase()}</span>
                   </div>
                   <div className="match-card-title">{m.title}</div>
                   <div className="match-card-score tabular">

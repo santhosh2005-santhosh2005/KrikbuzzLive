@@ -88,10 +88,12 @@ export function Navbar({ user, onOpenAuth, onLogout, wsState, theme, onToggleThe
 
           <div className="overlay-footer">
             <div>
-              STREAM: {wsState.toUpperCase()} · WEBSOCKET REPLAY ACTIVE
+              STREAM: {String(wsState || 'offline').toUpperCase()} · WEBSOCKET REPLAY ACTIVE
             </div>
             <div>
-              {user ? `SIGNED IN: ${user.name.toUpperCase()} (${user.role.toUpperCase()})` : 'GUEST VIEW — SIGN IN TO PREDICT & CHAT'}
+              {user
+                ? `SIGNED IN: ${String(user.name || '').toUpperCase()} (${String(user.role || 'fan').toUpperCase()})`
+                : 'GUEST VIEW — SIGN IN TO PREDICT & CHAT'}
             </div>
           </div>
         </div>

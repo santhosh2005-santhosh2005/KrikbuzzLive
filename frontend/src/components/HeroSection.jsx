@@ -72,7 +72,7 @@ export function HeroSection({ scoreboard, wsState, lastSeq, latencyMs }) {
           <div className="hero-live-pill hero-anim hero-anim-1">
             <span className={`status-dot ${wsState}`} aria-hidden="true" />
             <span>
-              {wsState === 'live' ? 'Live Socket' : wsState.toUpperCase()} · {battingTeam} vs {bowlingTeam}
+              {wsState === 'live' ? 'Live Socket' : String(wsState || 'offline').toUpperCase()} · {battingTeam} vs {bowlingTeam}
             </span>
             <span className="mono" style={{ opacity: 0.6 }}>
               SEQ #{lastSeq}

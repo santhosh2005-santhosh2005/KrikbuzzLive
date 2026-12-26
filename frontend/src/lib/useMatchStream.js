@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { apiFetch } from './api';
+import { API_BASE, apiFetch } from './api';
 
 const LAST_SEQ_PREFIX = 'krikbuzz_last_seq_';
 const SNAPSHOT_PREFIX = 'krikbuzz_snapshot_';
@@ -169,9 +169,21 @@ export function useMatchStream(matchId, { wicketNotifications = false } = {}) {
 
     function connect() {
       if (!mountedRef.current) return;
-      const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+      const wsBase = import.meta.env.VITE_WS_URL
+        ? import.meta.env.VITE_WS_URL.replace(/\/+$/, '')
+        : API_BASE
+        ? API_BASE.replace(/^http/, 'ws')
+        : `${window.location.protocol === 'https:' ? 'wss:' : 'ws:'}//${window.location.host}`;
+      const isStaticHost =
+        !API_BASE &&
+        !import.meta.env.VITE_WS_URL &&
+        /\.vercel\.app$/i.test(window.location.hostname);
+      if (isStaticHost) {
+        setWsState('offline');
+        return;
+      }
       const since = lastSeqRef.current || 0;
-      const url = `${proto}//${window.location.host}/ws?matchId=${encodeURIComponent(matchId)}&since=${since}`;
+      const url = `${wsBase}/ws?matchId=${encodeURIComponent(matchId)}&since=${since}`;
       setWsState(attemptRef.current > 0 ? 'replaying' : 'connecting');
 
       let socket;

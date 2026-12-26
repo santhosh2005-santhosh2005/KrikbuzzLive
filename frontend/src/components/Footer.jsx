@@ -41,10 +41,10 @@ export function Footer({ wsState, lastSeq }) {
         <div>
           <h4>Live Telemetry</h4>
           <ul className="mono" style={{ fontSize: 12 }}>
-            <li>API: {health ? health.status.toUpperCase() : 'OFFLINE'}</li>
-            <li>WS: {wsState.toUpperCase()}</li>
+            <li>API: {health?.status ? String(health.status).toUpperCase() : 'OFFLINE'}</li>
+            <li>WS: {(wsState || 'offline').toUpperCase()}</li>
             <li>SEQ: #{lastSeq}</li>
-            <li>PUBSUB: {health?.pubsubMode?.toUpperCase() || '—'}</li>
+            <li>PUBSUB: {health?.pubsubMode ? String(health.pubsubMode).toUpperCase() : '—'}</li>
             <li>AI: {health?.aiProvider || '—'}</li>
           </ul>
         </div>
