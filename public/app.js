@@ -61,12 +61,15 @@
     $('offline-banner').classList.toggle('hidden', status !== 'offline');
   }
 
+  const API_BASE = String(window.__KRIKBUZZ_API_URL__ || '').replace(/\/+$/, '');
+
   async function api(path, options = {}) {
     const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
     if (state.token) {
       headers.Authorization = `Bearer ${state.token}`;
     }
-    const res = await fetch(path, { ...options, headers });
+    const url = path.startsWith('http') ? path : `${API_BASE}${path}`;
+    const res = await fetch(url, { ...options, headers });
     let data = {};
     try { data = await res.json(); } catch {}
     if (!res.ok) {
@@ -566,9 +569,11 @@
     }
     clearTimeout(state.reconnectTimer);
 
-    const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const wsBase = API_BASE
+      ? API_BASE.replace(/^http/, 'ws')
+      : `${location.protocol === 'https:' ? 'wss:' : 'ws:'}//${location.host}`;
     const sinceParam = state.lastSeq > 0 ? `&since=${state.lastSeq}` : '';
-    const url = `${proto}//${location.host}/ws?matchId=${encodeURIComponent(MATCH_ID)}${sinceParam}`;
+    const url = `${wsBase}/ws?matchId=${encodeURIComponent(MATCH_ID)}${sinceParam}`;
 
     setConnState('connecting', state.reconnectAttempts > 0 ? 'Replaying…' : 'Connecting');
 
