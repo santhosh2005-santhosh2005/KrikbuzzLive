@@ -6,6 +6,10 @@
   "scripts": {
     "start": "node --no-warnings server/index.js",
     "dev": "node --no-warnings --watch server/index.js",
+    "build": "npm --prefix frontend run build",
+    "build:frontend": "npm --prefix frontend run build",
+    "build:vercel": "node scripts/build-vercel.js",
+    "dev:frontend": "npm --prefix frontend run dev",
     "test": "node --no-warnings --test tests/cricket.test.js tests/contract.test.js",
     "test:unit": "node --no-warnings --test tests/cricket.test.js",
     "test:contract": "node --no-warnings --test tests/contract.test.js",

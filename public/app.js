@@ -985,6 +985,32 @@
     });
   }
 
+  function applyTheme(next) {
+    const mode = next === 'dark' ? 'dark' : 'light';
+    document.documentElement.dataset.theme = mode;
+    try { localStorage.setItem('krikbuzz_theme', mode); } catch {}
+    const moon = $('theme-icon-moon');
+    const sun = $('theme-icon-sun');
+    if (moon && sun) {
+      moon.classList.toggle('hidden', mode === 'dark');
+      sun.classList.toggle('hidden', mode !== 'dark');
+    }
+  }
+
+  function initThemeToggle() {
+    let saved = 'light';
+    try { saved = localStorage.getItem('krikbuzz_theme') || 'light'; } catch {}
+    applyTheme(saved);
+    const btn = $('theme-toggle-btn');
+    if (btn) {
+      btn.addEventListener('click', () => {
+        const curr = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+        applyTheme(curr === 'dark' ? 'light' : 'dark');
+      });
+    }
+  }
+
+  initThemeToggle();
   bindEvents();
   loadInitialData();
 })();

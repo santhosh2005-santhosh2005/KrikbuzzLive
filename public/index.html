@@ -3,12 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#090e1a" />
+  <meta name="theme-color" content="#f5f5f5" />
   <meta name="description" content="Krikbuzz Live — sub-second cricket scoreboard, predictions, moderated fan chat, and grounded AI." />
-  <title>Krikbuzz Live · Real-Time Cricket Match Centre</title>
-  <link rel="manifest" href="/manifest.webmanifest" />
-  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
-  <link rel="stylesheet" href="/styles.css" />
+  <title>Krikbuzz Live · Live Match Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script>
+    try {
+      var t = localStorage.getItem('krikbuzz_theme');
+      if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  </script>
 </head>
 <body>
   <!-- Skip link for keyboard accessibility -->
@@ -18,11 +30,14 @@
   <header class="topbar" role="banner">
     <div class="topbar-inner">
       <div class="brand">
-        <img src="/icon.svg" alt="" class="brand-icon" width="32" height="32" />
-        <div>
-          <span class="brand-name">Krikbuzz <span class="brand-accent">Live</span></span>
-          <span class="brand-sub" id="match-series">Premier Showcase</span>
-        </div>
+        <a href="/" class="brand-home-link" aria-label="Back to Krikbuzz editorial home">
+          <img src="./icon.svg" alt="" class="brand-icon" width="28" height="28" />
+          <div>
+            <span class="brand-name">krikbuzz<span class="brand-accent">.</span>live</span>
+            <span class="brand-sub" id="match-series">Premier Showcase</span>
+          </div>
+        </a>
+        <a href="/" class="portal-switch-link" title="Open Editorial Bat & Ball View">← Showcase</a>
       </div>
 
       <div class="topbar-actions">
@@ -30,6 +45,29 @@
           <span class="conn-dot" aria-hidden="true"></span>
           <span id="conn-label">Connecting</span>
         </div>
+
+        <button
+          type="button"
+          class="icon-btn"
+          id="theme-toggle-btn"
+          aria-label="Toggle light or dark theme"
+          title="Switch light / dark theme"
+        >
+          <svg id="theme-icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg id="theme-icon-sun" class="hidden" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+        </button>
 
         <button
           type="button"
@@ -372,6 +410,6 @@
   <!-- Toast Stack -->
   <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
 
-  <script src="/app.js" defer></script>
+  <script src="./app.js" defer></script>
 </body>
 </html>

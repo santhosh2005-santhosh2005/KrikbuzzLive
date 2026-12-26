@@ -1,0 +1,18 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "npm install && npm --prefix frontend install",
+  "buildCommand": "npm run build:vercel",
+  "outputDirectory": "frontend/dist",
+  "headers": [
+    {
+      "source": "/(index.html|classic/index.html|sw.js)?",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-store" }
+      ]
+    }
+  ],
+  "rewrites": [
+    { "source": "/classic", "destination": "/classic/index.html" },
+    { "source": "/classic/", "destination": "/classic/index.html" }
+  ]
+}

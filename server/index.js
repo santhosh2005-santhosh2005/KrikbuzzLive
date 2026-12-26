@@ -1,5 +1,6 @@
 'use strict';
 
+const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
 const express = require('express');
@@ -55,16 +56,48 @@ async function createApp(overrides = {}) {
 
   app.use('/api', createRouter({ db, pubsub, matchService, simulator, wsHub }));
 
-  // Serve static mobile-first PWA client
-  const publicDir = path.resolve(__dirname, '..', 'public');
-  app.use(express.static(publicDir, { extensions: ['html'] }));
+  // Serve primary editorial frontend (frontend/dist) if built, else fallback to legacy public/
+  const legacyPublicDir = path.resolve(__dirname, '..', 'public');
+  const frontendDistDir = path.resolve(__dirname, '..', 'frontend', 'dist');
+  const hasFrontendDist = fs.existsSync(path.join(frontendDistDir, 'index.html'));
+  const primaryDir = hasFrontendDist ? frontendDistDir : legacyPublicDir;
+
+  // Classic compact match-centre dashboard preserved at /classic/
+  app.use('/classic', (req, res, next) => {
+    if (req.originalUrl === '/classic') {
+      return res.redirect(301, '/classic/');
+    }
+    if (req.path === '/' || req.path.endsWith('.html') || req.path.endsWith('.css') || req.path.endsWith('.js')) {
+      res.set('Cache-Control', 'no-store');
+    }
+    return next();
+  }, express.static(legacyPublicDir, { extensions: ['html'] }));
+
+  // Keep PWA service worker reachable at root (always fresh so old caches purge immediately)
+  app.get('/sw.js', (_req, res) => {
+    res.set('Cache-Control', 'no-store');
+    return res.sendFile(path.join(legacyPublicDir, 'sw.js'));
+  });
+
+  // Primary static frontend
+  app.use(express.static(primaryDir, {
+    extensions: ['html'],
+    setHeaders: (res, filePath) => {
+      if (filePath.endsWith('.html')) {
+        res.set('Cache-Control', 'no-store');
+      }
+    },
+  }));
 
   // SPA fallback for client routes
   app.get('*', (req, res) => {
     if (req.path.startsWith('/api/')) {
       return res.status(404).json({ error: 'API route not found' });
     }
-    return res.sendFile(path.join(publicDir, 'index.html'));
+    if (req.path.startsWith('/classic/')) {
+      return res.sendFile(path.join(legacyPublicDir, 'index.html'));
+    }
+    return res.sendFile(path.join(primaryDir, 'index.html'));
   });
 
   // Error handler

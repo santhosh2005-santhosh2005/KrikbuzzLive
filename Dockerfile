@@ -1,3 +1,10 @@
+FROM node:22-alpine AS frontend-builder
+WORKDIR /app/frontend
+COPY frontend/package*.json ./
+RUN npm ci || npm install
+COPY frontend ./
+RUN npm run build
+
 FROM node:22-alpine
 
 WORKDIR /app
@@ -7,6 +14,7 @@ RUN npm ci --omit=dev || npm install --omit=dev
 
 COPY server ./server
 COPY public ./public
+COPY --from=frontend-builder /app/frontend/dist ./frontend/dist
 
 ENV NODE_ENV=production
 ENV PORT=3000
