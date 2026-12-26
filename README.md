@@ -13,7 +13,22 @@ A real-time cricket match centre engineered for sub-second ball-by-ball fan-out,
 - **M6 · Grounded AI**:
   - **(a) Ball Commentary**: Non-blocking, fire-and-forget 1-line commentary generated strictly from ball data (never blocks the live feed!).
   - **(b) Ask the Match**: Strictly grounded in stored DB ball facts with a **numeric verification guard** that rejects any ungrounded LLM numbers and explicitly refuses unanswerable questions (weather, tomorrow's match, attendance, career stats, etc.).
-- **M7 · Product Quality**: Responsive mobile-first dark stadium UI (bottom tab bar on mobile, 3-column match centre on desktop), `tabular-nums`, keyboard navigation, skip link, ARIA live regions, loading skeletons, empty states, and clear error feedback.
+- **M7 · Product Quality**: Unified light/dark editorial frontend (`frontend/` — React 19 + Vite + GSAP) at `/` that redirects straight into the redesigned 3-column live Match Console (`/classic/`) after login/signup, sharing `krikbuzz_token`, `krikbuzz_user`, and `krikbuzz_theme`. Responsive mobile-first layout, `tabular-nums`, keyboard navigation, skip link, ARIA live regions, loading skeletons, empty states, and clear error feedback.
+
+### Feature Status Matrix
+
+| ID | Feature | Status |
+| --- | --- | --- |
+| M1 | Auth & Roles (`scrypt` + JWT, `fan`/`admin` enforced server-side) | ✅ Complete |
+| M2 | Live Feed & Data Model (monotonic `seq`, legal-ball overs, full cards) | ✅ Complete |
+| M3 | Realtime WebSockets (<1s fan-out + lossless reconnect replay) | ✅ Complete |
+| M4 | Over Predictions (locking, uniqueness, 10/3/0 scoring, leaderboard) | ✅ Complete |
+| M5 | Fan Chat (realtime, 5/10s rate limit `429`, AI moderation `422`) | ✅ Complete |
+| M6 | Grounded AI (async ball commentary + verified Q&A with refusals) | ✅ Complete |
+| M7 | Product Quality (editorial `/` + `/classic/` console, light/dark theme, a11y) | ✅ Complete |
+| G1 | Redis Pub/Sub Multi-Instance Scaling (`docker-compose.yml` + `nginx.conf`) | ✅ Complete |
+| G2 | AI Innings Summary (3 highlights on innings end) | ✅ Complete |
+| Bonus | PWA Offline Scorecard, Wicket Push Alerts, Voice "Ask the Match" | ✅ Complete |
 
 ### Good to Have (G1–G2)
 - **G1 · Multi-Instance Redis Pub/Sub**: Pluggable Pub/Sub (`server/pubsub.js`) switches automatically to Redis when `REDIS_URL` is configured (with `docker-compose.yml` + `nginx.conf` running `redis`, `app1`, `app2`, and a WebSocket-aware load balancer).
@@ -88,3 +103,18 @@ npm run test:load
    - **WebSocket connection limits & fan-out**: a single Node instance handles ~10k–30k open sockets cleanly depending on OS file descriptor limits (`ulimit -n`). Horizontally scale WS gateway pods behind an L4/L7 load balancer, fan out via **Redis Pub/Sub** (already wired in `server/pubsub.js`) or **Redis Streams / Kafka**, pre-serialize payloads once per shard, and push static/edge-cacheable snapshots through a CDN.
    - **Burst reconnect thundering herd**: add jittered exponential backoff on the client (already implemented), cap replay page size, and serve large catch-up replays from cached HTTP range responses.
    - **Rate-limiting state**: move the in-memory sliding window limiter (`server/ratelimit.js`) to Redis (`ZSET` / Lua token bucket) so limits hold accurately across all gateway instances.
+
+## Deployment
+
+- **All-in-One Docker (Render / Railway / self-host)**: Uses the root `Dockerfile` (multi-stage build compiles `frontend/dist` and serves both `/` and `/classic/` plus API + `/ws` from one container). A ready-to-use Render Blueprint is included in `render.yaml`.
+- **Split (Vercel Frontend + Render Backend)**: `vercel.json` + `scripts/build-vercel.js` deploy both `/` and `/classic/` to Vercel. Set `VITE_API_URL` in Vercel to your Render backend URL so both REST and WebSockets (`wss://...`) connect across both pages.
+
+## AI Usage Log
+
+| Area | Tool / Model | How Used & Verified |
+| --- | --- | --- |
+| Frontend editorial redesign (`frontend/` & `public/`) | Antigravity AI coding assistant | Designed and implemented the Danilo De Marco-inspired light/dark editorial showcase (`/`) and matching `/classic/` console, GSAP scroll parallax, auth redirect flow, and bespoke cricket bat & ball studio visuals (`frontend/public/assets/`). Verified with Vite builds and headless Chrome screenshots. |
+| Backend integration, deployment & docs | Antigravity AI coding assistant | Added merged static/SPA routing (`server/index.js`), dynamic `$PORT` healthcheck (`Dockerfile`), `render.yaml`, `vercel.json`, `scripts/build-vercel.js`, `ARCHITECTURE.md`, and null-safety guards for static hosting. Verified with `npm test` (16/16 passing) and live endpoint checks. |
+| Runtime AI features (in-app) | Gemini (`gemini-2.0-flash`, optional Groq/OpenRouter) with deterministic fallback | Non-blocking 1-line ball commentary, innings summaries, chat moderation (`HTTP 422`), and grounded Q&A protected by `verifyGroundedNumbers`. |
+
+See [ARCHITECTURE.md](./ARCHITECTURE.md) for system diagrams, SQLite schema, trade-offs, and scaling notes.
